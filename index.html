@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trocador · Figurinhas Copa 2026 (SA26)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --paper:#f4f0e6; --ink:#16140f; --line:#cfc7b3;
+    --grass:#0a7d3c; --grass-dk:#075a2b; --amber:#d98309;
+    --coral:#d23b2e; --card:#fbf9f2; --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Spline Sans",sans-serif;color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(var(--line) 1.1px, transparent 1.2px);
+    background-size:18px 18px;line-height:1.5;padding:24px 14px 70px;}
+  .wrap{max-width:980px;margin:0 auto}
+  header.top{border:3px solid var(--ink);background:var(--grass);color:var(--paper);
+    box-shadow:var(--shadow);padding:22px 24px;margin-bottom:24px;position:relative;overflow:hidden}
+  header.top::after{content:"⚽";font-size:160px;position:absolute;right:-22px;top:-46px;opacity:.12;transform:rotate(-12deg)}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(28px,7vw,50px);
+    line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
+  header.top p{font-size:13.5px;max-width:64ch;margin-top:8px;opacity:.93}
+  .tag{display:inline-block;font-family:"Spline Sans Mono",monospace;font-size:11px;
+    background:var(--paper);color:var(--grass-dk);padding:2px 8px;border-radius:2px;font-weight:600;margin-bottom:10px}
+
+  section.block{border:3px solid var(--ink);background:var(--card);box-shadow:var(--shadow);
+    padding:18px 16px 20px;margin-bottom:22px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;text-transform:uppercase;
+    letter-spacing:-.01em;display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  h2 .num{background:var(--ink);color:var(--paper);width:25px;height:25px;display:grid;place-items:center;font-size:13px;border-radius:50%}
+
+  .player{border:2px dashed var(--line);padding:12px;margin-bottom:12px;background:var(--paper);position:relative}
+  .player .row1{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+  label.lbl{font-family:"Spline Sans Mono",monospace;font-size:10.5px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--grass-dk);display:block;margin-bottom:4px}
+  input[type=text]{font-family:"Spline Sans",sans-serif;font-size:15px;font-weight:600;border:2px solid var(--ink);
+    background:#fff;padding:8px 10px;width:200px;max-width:100%}
+  textarea{font-family:"Spline Sans Mono",monospace;font-size:11.5px;width:100%;min-height:64px;
+    border:2px solid var(--ink);background:#fff;padding:9px;resize:vertical;line-height:1.45}
+  .rm{position:absolute;top:8px;right:8px;border:2px solid var(--ink);background:var(--coral);color:#fff;
+    font-weight:700;width:24px;height:24px;cursor:pointer;line-height:1;border-radius:3px}
+  .badge{font-family:"Spline Sans Mono",monospace;font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;border:1.5px solid var(--ink)}
+  .b-full{background:#e3f0e6;color:var(--grass-dk)}
+  .b-falt{background:#f6e2df;color:var(--coral)}
+  .b-none{background:#eee;color:#888}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+  input[type=number]{font-family:"Spline Sans Mono",monospace;font-size:15px;font-weight:600;border:2px solid var(--ink);background:#fff;padding:8px 10px;width:104px}
+  button.btn{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;
+    letter-spacing:.02em;border:2px solid var(--ink);padding:10px 16px;cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .06s,box-shadow .06s;font-size:14px}
+  button.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .btn-add{background:var(--paper);color:var(--ink)}
+  .btn-go{background:var(--amber);color:var(--ink);font-size:16px;padding:12px 22px}
+  .btn-pdf{background:var(--coral);color:#fff}
+  .hint{font-size:12px;color:#6b6453;margin-top:10px;line-height:1.5}
+  .hint code{background:#eee5d0;padding:1px 5px;border-radius:3px;font-family:"Spline Sans Mono",monospace;font-size:11px}
+  .err{color:var(--coral);font-size:12px;font-weight:600;margin-top:4px}
+
+  #out{display:none}
+  #out.show{display:block;animation:rise .4s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .best{border:3px solid var(--ink);background:var(--grass);color:var(--paper);padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .best .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:30px;line-height:1}
+  .best .lbl2{font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.04em;font-family:"Spline Sans Mono",monospace}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{border:2px solid var(--ink);padding:11px 12px;background:#fff}
+  .stat .who{font-family:"Spline Sans Mono",monospace;font-size:11px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.04em;color:var(--grass-dk);margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .pct{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;line-height:1}
+  .stat .bar{height:9px;background:var(--line);border:1px solid var(--ink);margin:7px 0 8px;overflow:hidden}
+  .stat .bar i{display:block;height:100%;background:var(--grass)}
+  .stat .mini{display:flex;justify-content:space-between;font-size:12px;margin-top:3px}
+  .stat .mini b{font-family:"Spline Sans Mono",monospace}
+
+  .pair{border:2px solid var(--ink);margin-top:14px;background:#fff}
+  .pair .head{background:var(--ink);color:var(--paper);padding:9px 13px;font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .pair .head .score{font-family:"Spline Sans Mono",monospace;font-size:12px;background:var(--amber);color:var(--ink);padding:2px 9px;border-radius:3px;font-weight:600}
+  .pair .body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .side{padding:12px 13px}
+  .side:first-child{border-right:2px solid var(--ink)}
+  .side .dir{font-family:"Spline Sans Mono",monospace;font-size:11px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.03em;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .side.give .dir{color:var(--grass-dk)} .side.get .dir{color:var(--coral)}
+  .grps{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}
+  .grp{display:flex;align-items:baseline;gap:7px;font-size:13px;line-height:1.35}
+  .grp .fl{font-size:15px;flex:none;width:20px;text-align:center}
+  .grp .cc{font-family:"Spline Sans Mono",monospace;font-weight:600;font-size:11px;flex:none;width:34px;color:var(--ink)}
+  .grp .loc{font-family:"Spline Sans Mono",monospace;font-size:12.5px}
+  .side.give .grp .loc{color:var(--grass-dk)} .side.get .grp .loc{color:var(--coral)}
+  .copy{border:1.5px solid var(--ink);background:#fff;font-size:10px;font-weight:700;text-transform:uppercase;
+    padding:2px 7px;cursor:pointer;border-radius:3px;font-family:"Spline Sans Mono",monospace}
+  .copy:active{background:var(--amber)}
+  .empty{font-size:12px;color:#8a8472;font-style:italic}
+
+  .mxwrap{overflow:auto;border:2px solid var(--ink)}
+  table.mx{border-collapse:collapse;width:100%;font-size:13px;background:#fff;min-width:max-content}
+  table.mx th,table.mx td{border:1px solid var(--line);padding:7px 10px;text-align:center;white-space:nowrap}
+  table.mx th{background:var(--ink);color:var(--paper);font-family:"Spline Sans Mono",monospace;font-size:11px;font-weight:600}
+  table.mx th.corner{background:var(--grass-dk)}
+  table.mx td.rowh{background:#efe8d6;font-weight:700;text-align:left;font-family:"Spline Sans Mono",monospace;font-size:11px}
+  table.mx td.diag{background:#e7e1d2;color:#b9b09a}
+  table.mx td b{font-family:"Bricolage Grotesque",sans-serif;font-size:15px}
+  .mxleg{font-size:11px;color:#6b6453;margin-top:8px;font-family:"Spline Sans Mono",monospace}
+
+  .foot{font-size:11px;color:#8a8472;text-align:center;margin-top:28px;line-height:1.6;font-family:"Spline Sans Mono",monospace}
+  @media(max-width:560px){
+    .pair .body{grid-template-columns:1fr}
+    .side:first-child{border-right:none;border-bottom:2px solid var(--ink)}
+    input[type=text]{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="tag">Stickers Album · SA26 · 994 figurinhas</span>
+    <h1>Trocador de<br>Figurinhas</h1>
+    <p>Cole o backup <code style="color:#fff">SA26</code> de cada colecionador (Config → Backup/Restaurar coleção). A ferramenta cruza repetidas × faltantes, mostra tudo por <b>código do país + número</b> (como vem na figurinha), monta a matriz de quem completa quem e exporta PDF. Roda 100% no seu navegador.</p>
+  </header>
+
+  <section class="block">
+    <h2><span class="num">1</span> Colecionadores</h2>
+    <div id="players"></div>
+    <button class="btn btn-add" id="addBtn">+ Adicionar colecionador</button>
+    <div class="controls" style="margin-top:16px">
+      <div><label class="lbl" for="total">Total do álbum</label><input type="number" id="total" min="1" value="994"></div>
+      <button class="btn btn-go" id="goBtn">Calcular trocas →</button>
+    </div>
+    <p class="hint">Aceita dois formatos por colecionador:<br>
+      • <b>Backup SA26</b> (recomendado) — <code>SA26|1|2-4,...|2:1,7:2,...</code> → traz repetidas <i>e</i> faltantes, permitindo trocas nos dois sentidos.<br>
+      • <b>Texto do app</b> (compartilhado por amigos) — linhas tipo <code>MEX: 6, 9, 13</code>. Se for a lista de <b>faltantes</b>, só calculo o que <i>você</i> dá pra essa pessoa (as repetidas dela são desconhecidas). Inclua um cabeçalho com a palavra <code>repetidas</code> antes das linhas de repetidas, se quiser informá-las.</p>
+    <div class="err" id="globalErr"></div>
+  </section>
+
+  <div id="out">
+    <div class="best" id="best"></div>
+
+    <section class="block">
+      <h2><span class="num">2</span> Coleção de cada um</h2>
+      <div class="cards" id="stats"></div>
+    </section>
+
+    <section class="block">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0"><span class="num">3</span> Trocas sugeridas</h2>
+        <button class="btn btn-pdf" id="pdfBtn">⬇ Exportar PDF</button>
+      </div>
+      <div id="pairs" style="margin-top:14px"></div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">4</span> Matriz · quem completa quem</h2>
+      <div class="mxwrap"><table class="mx" id="matrix"></table></div>
+      <p class="mxleg">Cada célula = quantas figurinhas a pessoa da <b>linha</b> consegue dar para a da <b>coluna</b> (repetidas dela ∩ faltantes do outro). Em negrito, o maior valor de cada linha.</p>
+    </section>
+  </div>
+
+  <p class="foot">parser SA26 + texto do app · código de país + nº · bandeiras · matriz · PDF · 100% local</p>
+</div>
+
+<script>
+/* ---------- ESTRUTURA DO ÁLBUM (validada com o export do app) ---------- */
+const COUNTRIES = ["MEX","RSA","KOR","CZE","CAN","BIH","QAT","SUI","BRA","MAR","HAI","SCO","USA","PAR","AUS","TUR","GER","CUW","CIV","ECU","NED","JPN","SWE","TUN","BEL","EGY","IRN","NZL","ESP","CPV","KSA","URU","FRA","SEN","IRQ","NOR","ARG","ALG","AUT","JOR","POR","COD","UZB","COL","ENG","CRO","GHA","PAN"];
+const C_IDX = {}; COUNTRIES.forEach((c,i)=>C_IDX[c]=i);
+const ISO2 = {MEX:"MX",RSA:"ZA",KOR:"KR",CZE:"CZ",CAN:"CA",BIH:"BA",QAT:"QA",SUI:"CH",BRA:"BR",MAR:"MA",HAI:"HT",USA:"US",PAR:"PY",AUS:"AU",TUR:"TR",GER:"DE",CUW:"CW",CIV:"CI",ECU:"EC",NED:"NL",JPN:"JP",SWE:"SE",TUN:"TN",BEL:"BE",EGY:"EG",IRN:"IR",NZL:"NZ",ESP:"ES",CPV:"CV",KSA:"SA",URU:"UY",FRA:"FR",SEN:"SN",IRQ:"IQ",NOR:"NO",ARG:"AR",ALG:"DZ",AUT:"AT",JOR:"JO",POR:"PT",COD:"CD",UZB:"UZ",COL:"CO",CRO:"HR",GHA:"GH",PAN:"PA"};
+const NAMES = {FWC:"FIFA World Cup",CC:"Coca-Cola",MEX:"México",RSA:"África do Sul",KOR:"Coreia do Sul",CZE:"Rep. Tcheca",CAN:"Canadá",BIH:"Bósnia e Herz.",QAT:"Catar",SUI:"Suíça",BRA:"Brasil",MAR:"Marrocos",HAI:"Haiti",SCO:"Escócia",USA:"Estados Unidos",PAR:"Paraguai",AUS:"Austrália",TUR:"Turquia",GER:"Alemanha",CUW:"Curaçao",CIV:"Costa do Marfim",ECU:"Equador",NED:"Países Baixos",JPN:"Japão",SWE:"Suécia",TUN:"Tunísia",BEL:"Bélgica",EGY:"Egito",IRN:"Irã",NZL:"Nova Zelândia",ESP:"Espanha",CPV:"Cabo Verde",KSA:"Arábia Saudita",URU:"Uruguai",FRA:"França",SEN:"Senegal",IRQ:"Iraque",NOR:"Noruega",ARG:"Argentina",ALG:"Argélia",AUT:"Áustria",JOR:"Jordânia",POR:"Portugal",COD:"RD Congo",UZB:"Uzbequistão",COL:"Colômbia",ENG:"Inglaterra",CRO:"Croácia",GHA:"Gana",PAN:"Panamá"};
+const SCOT="\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}";
+const ENGF="\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+function flag(code){
+  if(code==="FWC") return "🏆";
+  if(code==="CC")  return "🥤";
+  if(code==="SCO") return SCOT;
+  if(code==="ENG") return ENGF;
+  const iso=ISO2[code]; if(!iso) return "🏳️";
+  return String.fromCodePoint(...[...iso].map(c=>0x1F1E6+c.charCodeAt(0)-65));
+}
+/* global g (1..994) -> {sec, code, label, localNum} */
+function g2cl(g){
+  if(g<=20){const idx=g-1;return {sec:-2,code:"FWC",label:idx===0?"00":String(idx),localNum:idx};}
+  if(g<=34){const n=g-20;return {sec:-1,code:"CC",label:String(n),localNum:n};}
+  const i=g-35,p=Math.floor(i/20),n=(i%20)+1;return {sec:p,code:COUNTRIES[p],label:String(n),localNum:n};
+}
+function cl2g(code,label){
+  if(code==="FWC"){const idx=label==="00"?0:parseInt(label,10);return idx+1;}
+  if(code==="CC")  return 20+parseInt(label,10);
+  if(C_IDX[code]===undefined) return null;
+  return 35 + C_IDX[code]*20 + (parseInt(label,10)-1);
+}
+
+/* ---------- PARSERS ---------- */
+function parseSA26(raw){
+  const parts=raw.split("|").map(s=>s.trim()).filter(Boolean);
+  const repPart=parts.find(p=>/^\s*\d+\s*:\s*\d+/.test(p));
+  const ownPart=parts.filter(p=>p!==repPart && /^[\d,\s\-]+$/.test(p)).sort((a,b)=>b.length-a.length)[0];
+  if(!ownPart) throw new Error("não encontrei a lista de figurinhas que você tem");
+  const owned=new Set();
+  ownPart.split(",").forEach(t=>{t=t.trim();if(!t)return;
+    if(t.includes("-")){let[a,b]=t.split("-").map(x=>parseInt(x,10));if(isNaN(a)||isNaN(b))return;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)owned.add(i);}
+    else{const n=parseInt(t,10);if(!isNaN(n))owned.add(n);}});
+  const spares=new Map();
+  if(repPart)repPart.split(",").forEach(t=>{t=t.trim();if(!t)return;const[n,c]=t.split(":").map(x=>parseInt(x,10));if(!isNaN(n)&&!isNaN(c)&&c>0)spares.set(n,c);});
+  return {kind:"full",owned,spares};
+}
+function parseAppText(raw){
+  const lines=raw.split(/\r?\n/);
+  let type="missing"; // padrão: faltantes
+  const missing=new Set(); const spares=new Map();
+  let sawAny=false;
+  for(let line of lines){
+    const low=line.toLowerCase();
+    if(/repetid/.test(low)){type="spares";}
+    else if(/faltant|faltam|faltando|que falta/.test(low)){type="missing";}
+    const m=line.match(/^\s*([A-Za-z]{2,3})\s*[:\-]\s*(.+)$/);
+    if(!m)continue;
+    const code=m[1].toUpperCase();
+    if(code!=="FWC"&&code!=="CC"&&C_IDX[code]===undefined)continue;
+    const toks=m[2].split(/[,\s]+/).filter(Boolean);
+    toks.forEach(tk=>{
+      const lab=tk.replace(/[^0-9]/g,"")===""?null:(/^0+$/.test(tk)?"00":String(parseInt(tk,10)));
+      if(lab===null)return;
+      const g=cl2g(code,lab); if(!g||g<1||g>994)return;
+      sawAny=true;
+      if(type==="spares")spares.set(g,(spares.get(g)||0)+1);
+      else missing.add(g);
+    });
+  }
+  if(!sawAny) throw new Error("não reconheci nem backup SA26 nem linhas tipo 'MEX: 6, 9'");
+  return {kind: spares.size&&!missing.size?"reps":(missing.size&&!spares.size?"falt":"mixed"), missing, spares};
+}
+function detectAndParse(raw){
+  if(raw.includes("|")) return parseSA26(raw);
+  return parseAppText(raw);
+}
+
+/* ---------- UI: colecionadores ---------- */
+const PLAYERS=document.getElementById("players"); let seq=0;
+function addPlayer(name="",backup=""){
+  seq++; const div=document.createElement("div"); div.className="player";
+  div.innerHTML=`<button class="rm" title="remover">×</button>
+    <div class="row1"><div><label class="lbl">Nome</label>
+    <input type="text" class="p-name" placeholder="Ex.: Você, Lilian..."></div>
+    <span class="badge b-none p-kind">—</span></div>
+    <label class="lbl">Backup SA26  ·ou·  texto do app</label>
+    <textarea class="p-back" placeholder="SA26|1|2-4,...|2:1,...    —ou—    MEX: 6, 9, 13&#10;BRA: 14, 20"></textarea>
+    <div class="err p-err"></div>`;
+  div.querySelector(".p-name").value=name;
+  div.querySelector(".p-back").value=backup;
+  div.querySelector(".rm").onclick=()=>div.remove();
+  PLAYERS.appendChild(div);
+  return div;
+}
+
+function readPlayers(total){
+  const out=[];
+  document.querySelectorAll(".player").forEach((div,i)=>{
+    const raw=div.querySelector(".p-back").value.trim();
+    const errEl=div.querySelector(".p-err"); errEl.textContent="";
+    const kindEl=div.querySelector(".p-kind"); kindEl.className="badge b-none p-kind"; kindEl.textContent="—";
+    if(!raw)return;
+    const name=div.querySelector(".p-name").value.trim()||("Colecionador "+(i+1));
+    try{
+      const p=detectAndParse(raw);
+      let missing,spares,have;
+      if(p.kind==="full"){
+        spares=p.spares; missing=new Set();
+        for(let g=1;g<=total;g++) if(!p.owned.has(g)) missing.add(g);
+        have=p.owned.size;
+        kindEl.className="badge b-full p-kind"; kindEl.textContent="backup completo";
+      } else {
+        spares=p.spares; missing=p.missing;
+        have= missing.size? (total-missing.size) : null;
+        if(p.kind==="falt"){kindEl.className="badge b-falt p-kind";kindEl.textContent="só faltantes";}
+        else if(p.kind==="reps"){kindEl.className="badge b-full p-kind";kindEl.textContent="só repetidas";}
+        else{kindEl.className="badge b-full p-kind";kindEl.textContent="texto do app";}
+      }
+      out.push({name,spares,missing,have});
+    }catch(e){ errEl.textContent="⚠ "+e.message; }
+  });
+  return out;
+}
+
+/* ---------- agrupar por país p/ exibição ---------- */
+function groupByCountry(globals){
+  const map=new Map();
+  globals.forEach(g=>{const cl=g2cl(g); if(!map.has(cl.code))map.set(cl.code,{sec:cl.sec,code:cl.code,items:[]}); map.get(cl.code).items.push(cl);});
+  const arr=[...map.values()];
+  arr.forEach(o=>o.items.sort((a,b)=>a.localNum-b.localNum));
+  arr.sort((a,b)=>a.sec-b.sec);
+  return arr;
+}
+function grpHTML(globals){
+  const arr=groupByCountry(globals);
+  if(arr.length===0) return '<span class="empty">nada nesta direção</span>';
+  return arr.map(o=>`<div class="grp"><span class="fl">${flag(o.code)}</span><span class="cc">${o.code}</span><span class="loc">${o.items.map(i=>i.label).join(", ")}</span></div>`).join("");
+}
+function grpText(globals){
+  return groupByCountry(globals).map(o=>`${flag(o.code)} ${o.code}: ${o.items.map(i=>i.label).join(", ")}`).join("\n");
+}
+
+/* ---------- cálculo ---------- */
+function gives(A,B){ // o que A dá para B
+  return [...A.spares.keys()].filter(g=>B.missing.has(g)).sort((a,b)=>a-b);
+}
+
+let LAST=null; // guarda resultado p/ PDF
+
+function compute(){
+  document.getElementById("globalErr").textContent="";
+  let total=parseInt(document.getElementById("total").value,10)||994;
+  const players=readPlayers(total);
+  if(players.length<2){document.getElementById("globalErr").textContent="Cole o dado de pelo menos 2 colecionadores.";return;}
+
+  // pares
+  const pairs=[];
+  for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+    const A=players[i],B=players[j];
+    const aGb=gives(A,B), bGa=gives(B,A);
+    pairs.push({i,j,A,B,aGb,bGa,balanced:Math.min(aGb.length,bGa.length),total:aGb.length+bGa.length});
+  }
+  pairs.sort((x,y)=>y.balanced-x.balanced||y.total-x.total);
+
+  // melhor par
+  const bestEl=document.getElementById("best");
+  const bp=pairs[0];
+  bestEl.innerHTML=`<div><div class="lbl2">Melhor par</div><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:20px">${bp.A.name} ⇄ ${bp.B.name}</div></div>
+    <div style="margin-left:auto;text-align:right"><div class="big">${bp.balanced}</div><div class="lbl2">trocas 1:1 · ${bp.total} no total</div></div>`;
+
+  // stats
+  document.getElementById("stats").innerHTML=players.map(p=>{
+    const pct=p.have==null?null:Math.round(p.have/total*100);
+    const distinct=p.spares.size, tot=[...p.spares.values()].reduce((a,b)=>a+b,0);
+    return `<div class="stat"><div class="who" title="${p.name}">${p.name}</div>
+      <div class="pct">${pct==null?"—":pct+"%"}</div>
+      <div class="bar"><i style="width:${pct||0}%"></i></div>
+      <div class="mini"><span>Tem</span><b>${p.have==null?"?":p.have}/${total}</b></div>
+      <div class="mini"><span>Faltam</span><b>${p.missing.size}</b></div>
+      <div class="mini"><span>Repetidas</span><b>${distinct}${tot!==distinct?" ("+tot+")":""}</b></div></div>`;
+  }).join("");
+
+  // pares detalhados
+  document.getElementById("pairs").innerHTML=pairs.map(pr=>{
+    const idA="g"+Math.random().toString(36).slice(2), idB="g"+Math.random().toString(36).slice(2);
+    return `<div class="pair"><div class="head"><span>${pr.A.name} ⇄ ${pr.B.name}</span>
+      <span class="score">${pr.balanced} troca${pr.balanced!==1?"s":""} 1:1 · ${pr.total} total</span></div>
+      <div class="body">
+        <div class="side give"><div class="dir"><span>↑ ${pr.A.name} dá (${pr.aGb.length})</span><button class="copy" data-c="${idA}">copiar</button></div><div class="grps" id="${idA}">${grpHTML(pr.aGb)}</div></div>
+        <div class="side get"><div class="dir"><span>↓ ${pr.B.name} dá (${pr.bGa.length})</span><button class="copy" data-c="${idB}">copiar</button></div><div class="grps" id="${idB}">${grpHTML(pr.bGa)}</div></div>
+      </div></div>`;
+  }).join("");
+  // copy handlers (recompute text from globals)
+  const pairTextMap={};
+  document.querySelectorAll("#pairs .pair").forEach((el,k)=>{
+    const pr=pairs[k];
+    const a=el.querySelectorAll(".copy")[0], b=el.querySelectorAll(".copy")[1];
+    a.onclick=()=>doCopy(a, `Figurinhas que ${pr.A.name} dá para ${pr.B.name}:\n`+grpText(pr.aGb));
+    b.onclick=()=>doCopy(b, `Figurinhas que ${pr.B.name} dá para ${pr.A.name}:\n`+grpText(pr.bGa));
+  });
+
+  // matriz
+  const mx=document.getElementById("matrix");
+  let html="<tr><th class='corner'>dá ↓ \\ recebe →</th>"+players.map(p=>`<th>${p.name}</th>`).join("")+"</tr>";
+  players.forEach((row,ri)=>{
+    const cells=players.map((col,ci)=> ri===ci?null:gives(row,col).length);
+    const mx_=Math.max(...cells.filter(v=>v!=null),0);
+    html+=`<tr><td class="rowh">${row.name}</td>`+cells.map(v=> v==null?`<td class="diag">—</td>`:`<td>${v===mx_&&v>0?"<b>"+v+"</b>":v}</td>`).join("")+"</tr>";
+  });
+  mx.innerHTML=html;
+
+  LAST={players,pairs,total};
+  const out=document.getElementById("out"); out.classList.add("show");
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function doCopy(btn,text){
+  navigator.clipboard?.writeText(text);
+  const o=btn.textContent;btn.textContent="copiado!";setTimeout(()=>btn.textContent=o,1100);
+}
+
+/* ---------- PDF ---------- */
+function exportPDF(){
+  if(!LAST)return;
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"pt",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const M=40; let y=M;
+  function nl(h){y+=h; if(y>H-M){doc.addPage();y=M;}}
+  function line(txt,size,style,color){doc.setFont("helvetica",style||"normal");doc.setFontSize(size||10);
+    if(color)doc.setTextColor(...color);else doc.setTextColor(20,20,15);
+    const w=W-2*M; const arr=doc.splitTextToSize(txt,w);
+    arr.forEach(t=>{ if(y>H-M){doc.addPage();y=M;} doc.text(t,M,y); y+=size*1.25; });}
+  function gtxt(globals){return groupByCountry(globals).map(o=>`${o.code} (${NAMES[o.code]||o.code}): ${o.items.map(i=>i.label).join(", ")}`);}
+
+  doc.setFillColor(10,125,60);doc.rect(0,0,W,70,"F");
+  doc.setTextColor(244,240,230);doc.setFont("helvetica","bold");doc.setFontSize(22);
+  doc.text("Trocador de Figurinhas — Copa 2026",M,44);
+  y=92;
+  line("Gerado em "+new Date().toLocaleString("pt-BR")+"  ·  total do álbum: "+LAST.total+" figurinhas",9,"normal",[110,100,83]); nl(6);
+
+  line("Resumo",14,"bold",[10,90,43]); nl(2);
+  LAST.players.forEach(p=>{
+    const pct=p.have==null?"?":Math.round(p.have/LAST.total*100)+"%";
+    const tot=[...p.spares.values()].reduce((a,b)=>a+b,0);
+    line(`• ${p.name} — tem ${p.have==null?"?":p.have}/${LAST.total} (${pct}) · faltam ${p.missing.size} · repetidas ${p.spares.size}${tot!==p.spares.size?" ("+tot+")":""}`,10);
+  });
+  nl(10);
+  line("Trocas sugeridas (ordenadas pelas melhores)",14,"bold",[10,90,43]); nl(2);
+  LAST.pairs.forEach(pr=>{
+    if(y>H-90){doc.addPage();y=M;}
+    line(`${pr.A.name}  <->  ${pr.B.name}    [${pr.balanced} trocas 1:1 · ${pr.total} no total]`,12,"bold"); nl(2);
+    line(`${pr.A.name} dá para ${pr.B.name} (${pr.aGb.length}):`,10,"bold",[10,90,43]);
+    gtxt(pr.aGb).forEach(t=>line("   "+t,9)); if(pr.aGb.length===0)line("   (nada)",9,"italic",[140,140,140]);
+    nl(2);
+    line(`${pr.B.name} dá para ${pr.A.name} (${pr.bGa.length}):`,10,"bold",[210,59,46]);
+    gtxt(pr.bGa).forEach(t=>line("   "+t,9)); if(pr.bGa.length===0)line("   (nada)",9,"italic",[140,140,140]);
+    nl(12);
+  });
+
+  doc.addPage();y=M;
+  line("Matriz — quem completa quem",14,"bold",[10,90,43]); nl(2);
+  line("Valor = figurinhas que a pessoa da LINHA dá para a da COLUNA.",9,"italic",[110,100,83]); nl(6);
+  const names=LAST.players.map(p=>p.name);
+  const col0=120, colW=Math.min(70,(W-2*M-col0)/names.length);
+  function cell(x,t,bold){doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(9);doc.text(String(t),x,y);}
+  doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text("dá \\ recebe",M,y);
+  names.forEach((n,i)=>doc.text(n.slice(0,9),M+col0+i*colW,y));
+  nl(14);
+  LAST.players.forEach((row,ri)=>{
+    if(y>H-M){doc.addPage();y=M;}
+    doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(row.name.slice(0,16),M,y);
+    LAST.players.forEach((col,ci)=>{ const v= ri===ci?"—":gives(row,col).length; doc.setFont("helvetica","normal");doc.text(String(v),M+col0+ci*colW,y); });
+    nl(14);
+  });
+
+  doc.save("trocas-figurinhas-copa2026.pdf");
+}
+
+/* ---------- bind ---------- */
+document.getElementById("addBtn").onclick=()=>addPlayer();
+document.getElementById("goBtn").onclick=compute;
+document.getElementById("pdfBtn").onclick=exportPDF;
+
+/* seed com o backup do usuário + um amigo vazio */
+addPlayer("Você","SA26|1|2-4,6-7,9-17,20,35-39,41-42,44-46,48-51,54-59,61-66,68-70,72-73,75-81,83-85,87-91,94-96,98-104,106,109,111,114-118,120,122,128-132,134-136,139-140,142-144,146-152,155-156,158,160-161,164-167,169,173,175-177,179,181-182,184-187,189-190,194-202,204-206,209,211-213,215,219,221-224,228-236,238-240,242-244,246-249,251-258,260-261,263-266,269-270,272-275,279-281,283-285,287,289-297,299-305,307-313,315,317-321,323-333,336-337,339-357,359,361-365,367-368,370,372-374,376,378-379,381-382,386,389-391,394-398,400-406,408-418,422-424,426-428,430-437,439-443,445-449,451,454,456-466,468-481,483,486-488,491-492,494-496,500-507,509-517,519-520,523-538,542-547,549-553,555-559,561-566,568-569,571-578,580,582-585,587,589-591,593-608,610,612,614,620-622,625,627-630,633-636,638-639,642-649,651-652,654-656,658-660,662-666,668-674,676-677,680-683,685-686,689-706,708-714,716-721,723-737,739-742,744-746,748-749,751-755,757-763,765-768,770-782,784-787,789-803,806-809,811-814,816-824,826-833,835-838,840,842,844,847-849,852-853,855-857,860,862-863,867-868,872,875-880,882-883,886-894,896-904,906-909,911-914,916,918,920,922-923,925-926,928-934,937-939,941-942,945-946,950-951,954,957-959,961-963,965-967,969-983,986-989,991-993|2:1,3:1,7:2,35:1,51:1,55:1,56:1,57:2,58:1,76:1,89:1,95:1,98:1,102:1,103:1,111:2,132:1,142:1,146:1,147:1,182:3,186:2,195:1,209:2,211:1,212:1,223:1,229:1,242:1,243:2,247:1,248:1,252:1,255:1,257:4,275:2,295:2,303:1,317:1,319:1,320:1,327:1,329:1,333:1,353:1,373:1,405:2,406:1,433:1,436:1,442:2,443:1,446:1,447:1,451:1,456:1,460:1,463:1,464:1,465:1,468:1,472:1,479:1,483:1,488:1,506:1,510:1,511:1,516:1,519:1,520:1,523:1,531:1,542:1,546:1,549:1,553:1,562:2,564:1,566:1,569:2,571:1,573:1,598:1,602:1,604:1,642:1,658:1,668:1,669:1,673:1,713:1,720:1,725:1,728:1,729:1,733:2,734:1,736:2,740:1,744:2,781:1,785:2,791:1,794:1,796:1,801:1,802:1,811:1,817:2,819:1,821:1,822:2,823:1,826:1,828:2,831:2,832:1,837:1,838:2,849:2,853:1,855:1,860:1,867:1,891:1");
+addPlayer("Amigo(a)","");
+</script>
+</body>
+</html>
